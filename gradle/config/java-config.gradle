@@ -1,0 +1,15 @@
+apply plugin: 'java'
+
+project.ext.type = 'java'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+// Retain method parameter names (e.g. for Spring's @PathVariable/@RequestParam binding).
+// The Spring Boot plugin enables this for the boot app, but our plain java-library modules need it too.
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.add('-parameters')
+}

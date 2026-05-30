@@ -1,0 +1,89 @@
+# Jackpot API — happy flow: VARIABLE contribution + VARIABLE reward (IntelliJ HTTP Client)
+#
+# Prereqs: `docker compose up -d` (Kafka) and `./gradlew :jackpot-api:bootRun`.
+#
+# Pool starts at 0; contribution starts ~20% and decays as the pool grows.
+# Pool limit is 100: once currentPoolValue >= 100 the reward chance is forced to 100%.
+# The pool crosses 100 around bet 6, so by bet 7-8 the evaluate wins.
+
+@host = http://localhost:8080
+@jackpot = 22222222-2222-2222-2222-222222222222
+@user = bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb
+
+### Create jackpot (VARIABLE contribution, VARIABLE reward, poolLimit 100)
+POST {{host}}/api/v1/jackpot
+Content-Type: application/json
+
+{
+  "id": "{{jackpot}}",
+  "initialPoolValue": 0.00,
+  "poolLimit": 100.00,
+  "contribution": { "type": "VARIABLE", "initialPercentage": 0.20, "decreaseRate": 0.0001 },
+  "reward":       { "type": "VARIABLE", "initialChance": 0.05, "increaseRate": 0.0005 }
+}
+
+### Bet 1  (~+20)
+POST {{host}}/api/v1/bet
+Content-Type: application/json
+
+{ "betId": "{{$uuid}}", "userId": "{{user}}", "jackpotId": "{{jackpot}}", "amount": 100.00 }
+
+### Bet 2
+POST {{host}}/api/v1/bet
+Content-Type: application/json
+
+{ "betId": "{{$uuid}}", "userId": "{{user}}", "jackpotId": "{{jackpot}}", "amount": 100.00 }
+
+### Bet 3
+POST {{host}}/api/v1/bet
+Content-Type: application/json
+
+{ "betId": "{{$uuid}}", "userId": "{{user}}", "jackpotId": "{{jackpot}}", "amount": 100.00 }
+
+### Bet 4
+POST {{host}}/api/v1/bet
+Content-Type: application/json
+
+{ "betId": "{{$uuid}}", "userId": "{{user}}", "jackpotId": "{{jackpot}}", "amount": 100.00 }
+
+### Bet 5
+POST {{host}}/api/v1/bet
+Content-Type: application/json
+
+{ "betId": "{{$uuid}}", "userId": "{{user}}", "jackpotId": "{{jackpot}}", "amount": 100.00 }
+
+### Bet 6  (pool crosses the 100 limit around here)
+POST {{host}}/api/v1/bet
+Content-Type: application/json
+
+{ "betId": "{{$uuid}}", "userId": "{{user}}", "jackpotId": "{{jackpot}}", "amount": 100.00 }
+
+### Bet 7
+POST {{host}}/api/v1/bet
+Content-Type: application/json
+
+{ "betId": "{{$uuid}}", "userId": "{{user}}", "jackpotId": "{{jackpot}}", "amount": 100.00 }
+
+### Bet 8
+POST {{host}}/api/v1/bet
+Content-Type: application/json
+
+{ "betId": "{{$uuid}}", "userId": "{{user}}", "jackpotId": "{{jackpot}}", "amount": 100.00 }
+
+### Check the pool reached the limit  (expect currentPoolValue >= 100.00 before evaluating)
+GET {{host}}/api/v1/jackpot/{{jackpot}}
+
+### List the contributions (note the per-bet contribution shrinking as the pool grows)
+GET {{host}}/api/v1/jackpot/{{jackpot}}/contributions
+
+### Evaluate the reward  (pool >= limit -> chance 100% -> won=true, pool resets to 0)
+POST {{host}}/api/v1/reward/evaluate
+Content-Type: application/json
+
+{ "betId": "{{$uuid}}", "userId": "{{user}}", "jackpotId": "{{jackpot}}" }
+
+### Showcase the rewards
+GET {{host}}/api/v1/jackpot/{{jackpot}}/rewards
+
+### Confirm the pool reset to its initial value (0.00)
+GET {{host}}/api/v1/jackpot/{{jackpot}}

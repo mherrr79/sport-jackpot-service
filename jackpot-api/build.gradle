@@ -1,0 +1,25 @@
+plugins {
+    id 'java-library'
+    id 'org.springframework.boot'
+}
+
+description = 'Jackpot API'
+jar.archiveBaseName.set('jackpot-api')
+
+dependencies {
+    api project('infra')
+}
+
+springBoot {
+    mainClass = 'com.sporty.group.jackpot.JackpotApplication'
+}
+
+bootRun {
+    if (project.hasProperty('args')) {
+        args project.args.split(',')
+    }
+}
+
+build {
+    dependsOn 'domain:build', 'infra:build'
+}

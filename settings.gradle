@@ -1,0 +1,8 @@
+rootProject.name = 'jackpot-backend'
+
+include ':common'
+include ':infra-common'
+
+include ':jackpot-api'
+include ':jackpot-api:domain'
+include ':jackpot-api:infra'
